@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concentration Arena</title>
+
+<style>
+:root{
+ --bg:#080914;
+ --panel:#111326;
+ --panel2:#171a32;
+ --purple:#8b5cf6;
+ --purple2:#a78bfa;
+ --blue:#536dfe;
+ --text:#f5f4ff;
+ --muted:#8588a8;
+ --border:#292b4b;
+ --green:#21d69a;
+ --red:#ff5470;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:
+ radial-gradient(ellipse at 70% 0%,#29205255,transparent 45%),
+ var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{
+ display:flex;
+ min-height:100vh;
+ max-width:1500px;
+ margin:auto;
+}
+.sidebar{
+ width:250px;
+ background:#0d0f20;
+ border-right:1px solid var(--border);
+ padding:26px 18px;
+ display:flex;
+ flex-direction:column;
+ flex-shrink:0;
+}
+.logo{
+ font-size:21px;
+ font-weight:900;
+ letter-spacing:1px;
+ margin-bottom:40px;
+}
+.logo span{color:var(--purple2)}
+.logo small{
+ display:block;
+ color:var(--muted);
+ font-size:10px;
+ letter-spacing:4px;
+ margin-top:7px;
+}
+.side-title{
+ color:#676b8d;
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:2px;
+ margin:15px 10px;
+}
+.nav{
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+.nav button{
+ border:1px solid transparent;
+ background:transparent;
+ color:#aaaac4;
+ padding:14px;
+ border-radius:12px;
+ text-align:left;
+ font-size:14px;
+ transition:.2s;
+}
+.nav button:hover,.nav button.active{
+ background:linear-gradient(90deg,#8052e633,#8052e60a);
+ border-color:#7950d966;
+ color:white;
+}
+.nav button.active{
+ box-shadow:inset 3px 0 var(--purple);
+}
+.sidebar-bottom{
+ margin-top:auto;
+ color:#666b89;
+ font-size:12px;
+ padding:15px 8px;
+}
+.main{
+ flex:1;
+ min-width:0;
+ padding:32px;
+}
+.topbar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ margin-bottom:30px;
+}
+.topbar h1{
+ margin:0;
+ font-size:27px;
+}
+.status{
+ color:var(--green);
+ font-size:12px;
+ background:#21d69a15;
+ border:1px solid #21d69a40;
+ padding:9px 13px;
+ border-radius:30px;
+}
+.card{
+ background:linear-gradient(145deg,#171a32,#101225);
+ border:1px solid var(--border);
+ border-radius:19px;
+ padding:24px;
+ box-shadow:0 12px 40px #00000025;
+}
+.hero{
+ background:
+ radial-gradient(circle at 85% 30%,#8b5cf633,transparent 35%),
+ linear-gradient(120deg,#1b1939,#111326);
+ border:1px solid #6c4ac955;
+ border-radius:22px;
+ padding:32px;
+ margin-bottom:25px;
+}
+.hero-label{
+ color:var(--purple2);
+ font-size:11px;
+ letter-spacing:3px;
+ font-weight:bold;
+}
+.hero h2{
+ font-size:32px;
+ margin:15px 0 10px;
+}
+.hero p{
+ color:#a5a4c1;
+ line-height:1.6;
+ max-width:600px;
+}
+.section-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin:28px 0 16px;
+}
+.section-heading h2{font-size:20px;margin:0}
+.games{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:15px;
+}
+.game-card{
+ background:linear-gradient(145deg,#191c37,#111326);
+ border:1px solid var(--border);
+ border-radius:17px;
+ padding:22px;
+ min-height:160px;
+ text-align:left;
+ color:white;
+ transition:.2s;
+}
+.game-card:hover{
+ transform:translateY(-4px);
+ border-color:var(--purple);
+ box-shadow:0 10px 30px #8052e622;
+}
+.game-icon{
+ font-size:29px;
+ margin-bottom:17px;
+}
+.game-card h3{margin:0 0 8px;font-size:16px}
+.game-card p{color:var(--muted);font-size:12px;line-height:1.5;margin:0}
+.leader-card{margin-top:24px}
+select,input{
+ background:#0c0e1e;
+ border:1px solid var(--border);
+ color:white;
+ border-radius:10px;
+ padding:12px;
+ outline:none;
+}
+select:focus,input:focus{border-color:var(--purple)}
+table{width:100%;border-collapse:collapse;min-width:450px}
+th,td{
+ padding:15px 10px;
+ text-align:left;
+ border-bottom:1px solid var(--border);
+ font-size:13px;
+}
+th{color:var(--muted);font-size:11px;text-transform:uppercase}
+td:first-child{color:var(--purple2);font-weight:bold}
+.table-wrap{overflow-x:auto}
+.screen{display:none}
+.screen.active{display:block}
+.back{
+ background:#20223e;
+  color:#c8c4ed;
+ border:1px solid var(--border);
+ border-radius:10px;
+ padding:11px 16px;
+}
+.game-area{
+ max-width:760px;
+ margin:30px auto;
+ text-align:center;
+}
+.game-area h2{font-size:28px;margin:25px 0 10px}
+.description{color:var(--muted);line-height:1.6}
+.counter{
+ display:inline-block;
+ padding:9px 16px;
+ border:1px solid #8154dc66;
+ background:#8154dc18;
+ color:var(--purple2);
+ border-radius:30px;
+ font-size:12px;
+ margin:15px 0;
+}
+.big{
+ font-size:55px;
+ font-weight:bold;
+ margin:35px 0;
+}
+.answers{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:13px;
+ margin-top:25px;
+}
+.action{
+ border:1px solid #7550ce66;
+ background:linear-gradient(120deg,#7045d8,#5941b9);
+ color:white;
+ padding:16px;
+ border-radius:12px;
+ font-weight:bold;
+ transition:.15s;
+}
+.action:hover{filter:brightness(1.15)}
+.action:disabled{opacity:.4}
+.secondary{
+ background:#20223e;
+ border:1px solid var(--border);
+ color:#d5d2ed;
+ padding:13px;
+ border-radius:11px;
+}
+.message{color:var(--purple2);margin:18px 0;min-height:20px}
+.grid25{
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:9px;
+ max-width:440px;
+ margin:25px auto;
+}
+.grid25 button{
+ background:#202343;
+ color:white;
+ border:1px solid #34385f;
+ border-radius:10px;
+ padding:18px 5px;
+}
+.searchgrid{
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:9px;
+ margin:22px auto;
+}
+.searchgrid button{
+ background:#202343;
+ color:white;
+ border:1px solid #34385f;
+ border-radius:10px;
+ font-size:25px;
+ padding:14px 2px;
+}
+.memory-symbol{
+ font-size:90px;
+ margin:35px 0;
+ min-height:115px;
+}
+.memorychoices{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:14px;
+}
+.memorychoices button{
+ font-size:45px;
+ padding:20px;
+}
+.result-score{
+ font-size:60px;
+ font-weight:900;
+ color:var(--purple2);
+ margin:25px 0;
+}
+.result-box{
+ max-width:500px;
+ margin:30px auto;
+ text-align:center;
+}
+.result-box input{width:100%;margin:12px 0}
+.result-box button{width:100%;margin-top:10px}
+.progress{
+ height:7px;
+ background:#252743;
+ border-radius:20px;
+ overflow:hidden;
+ margin:20px 0;
+}
+.progress div{
+ height:100%;
+ width:0;
+ background:linear-gradient(90deg,var(--purple),var(--blue));
+}
+.hidden{display:none!important}
+@media(max-width:1000px){
+ .games{grid-template-columns:repeat(2,1fr)}
+ .sidebar{width:210px}
+ .main{padding:23px}
+}
+@media(max-width:650px){
+ .app{display:block}
+ .sidebar{
+  width:100%;
+  padding:15px;
+  border-right:0;
+  border-bottom:1px solid var(--border);
+ }
+ .logo{margin-bottom:15px}
+ .side-title,.sidebar-bottom{display:none}
+ .nav{
+  flex-direction:row;
+  overflow-x:auto;
+ }
+ .nav button{
+  white-space:nowrap;
+  padding:11px 13px;
+  font-size:12px;
+ }
+ .main{padding:17px}
+ .topbar h1{font-size:21px}
+ .hero{padding:23px}
+ .hero h2{font-size:25px}
+ .games{grid-template-columns:1fr}
+ .game-card{min-height:125px}
+ .card{padding:18px}
+ .game-area h2{font-size:23px}
+ .grid25 button{padding:14px 3px}
+ .memory-symbol{font-size:76px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+ <div class="logo">CONCENTRATION<span>ARENA</span>
+  <small>BRAIN TRAINING</small>
+ </div>
+
+ <div class="side-title">НАВИГАЦИЯ</div>
+ <nav class="nav">
+  <button class="active" id="homeNav" onclick="showHome()">⌂ Главная</button>
+ </nav>
+
+ <div class="side-title">ТРЕНИРОВКИ</div>
+ <nav class="nav">
+  <button onclick="startStroop()">🎨  Струп</button>
+  <button onclick="startSchulte()">🔢  Шульте</button>
+  <button onclick="startSearch()">🔍  Поиск</button>
+  <button onclick="startReaction()">⚡  Реакция</button>
+  <button onclick="startSignal()">🟢  Сигналы</button>
+  <button onclick="startMemory()">🧠  Память</button>
+ </nav>
+
+ <div class="sidebar-bottom">CONCENTRATION ARENA<br>Тренируй внимание каждый день.</div>
+</aside>
+
+<main class="main">
+
+<!-- ГЛАВНАЯ -->
+<section id="homeScreen" class="screen active">
+ <div class="topbar">
+  <h1>Главная</h1>
+  <div class="status">● СИСТЕМА АКТИВНА</div>
+ </div>
+
+ <div class="hero">
+  <div class="hero-label">BRAIN TRAINING SYSTEM</div>
+  <h2>Прокачай своё внимание.</h2>
+  <p>Проверяй концентрацию, тренируй реакцию и память. Выбирай испытание и улучшай собственные результаты.</p>
+ </div>
+
+ <div class="section-heading">
+  <h2>Выбери тренировку</h2>
+ </div>
+
+ <div class="games">
+  <button class="game-card" onclick="startStroop()">
+   <div class="game-icon">🎨 </div>
+   <h3>Тест Струпа</h3>
+   <p>Проверь способность концентрироваться на нужной информации.</p>
+  </button>
+
+  <button class="game-card" onclick="startSchulte()">
+   <div class="game-icon">🔢 </div>
+   <h3>Таблица Шульте</h3>
+   <p>Найди все числа от 1 до 25 по порядку.</p>
+  </button>
+
+  <button class="game-card" onclick="startSearch()">
+   <div class="game-icon">🔍 </div>
+   <h3>Визуальный поиск</h3>
+   <p>Найди нужный символ среди множества других.</p>
+  </button>
+
+  <button class="game-card" onclick="startReaction()">
+   <div class="game-icon">⚡ </div>
+   <h3>Скорость реакции</h3>
+   <p>Проверь, насколько быстро ты реагируешь на сигнал.</p>
+  </button>
+
+  <button class="game-card" onclick="startSignal()">
+   <div class="game-icon">🟢 </div>
+   <h3>Красный или зелёный</h3>
+   <p>Научись быстро различать сигналы и реагировать правильно.</p>
+  </button>
+
+  <button class="game-card" onclick="startMemory()">
+   <div class="game-icon">🧠 </div>
+   <h3>Тренировка памяти</h3>
+   <p>Запомни последовательность символов и повтори её.</p>
+  </button>
+ </div>
+
+ <div class="card leader-card">
+  <div class="section-heading" style="margin-top:0">
+   <h2>🏆  Таблица лидеров</h2>
+   <select id="leaderFilter" onchange="loadLeaderboard()">
+    <option value="all">Все игры</option>
+    <option value="stroop">Струп</option>
+    <option value="schulte">Шульте</option>
+    <option value="search">Поиск</option>
+    <option value="reaction">Реакция</option>
+    <option value="signal">Сигналы</option>
+    <option value="memory">Память</option>
+   </select>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr><th>Место</th><th>Никнейм</th><th>Игра</th><th>Очки</th><th>Время</th></tr>
+    </thead>
+    <tbody id="leaderboard">
+     <tr><td colspan="5">Загрузка...</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <button class="secondary" style="margin-top:15px;width:100%" onclick="loadLeaderboard()">Обновить таблицу</button>
+ </div>
+</section>
+
+<!-- ИГРА -->
+<section id="gameScreen" class="screen">
+ <button class="back" onclick="showHome()">← Назад в меню</button>
+ <div class="game-area">
+  <div class="counter" id="counter"></div>
+  <h2 id="gameTitle"></h2>
+  <p class="description" id="gameDescription"></p>
+  <div id="gameContent"></div>
+  <div class="message" id="gameMessage"></div>
+ </div>
+</section>
+
+<!-- РЕЗУЛЬТАТ -->
+<section id="resultScreen" class="screen">
+ <button class="back" onclick="showHome()">← В меню</button>
+ <div class="card result-box">
+  <div class="hero-label">ИСПЫТАНИЕ ЗАВЕРШЕНО</div>
+  <h2>Твой результат</h2>
+  <div class="result-score" id="resultScore">0</div>
+  <p id="resultText" class="description"></p>
+  <input id="nickname" maxlength="20" placeholder="Введи свой никнейм">
+  <button class="action" onclick="saveResult()">Сохранить результат</button>
+  <p id="saveMessage" class="message"></p>
+  <button class="secondary" onclick="showHome()">Вернуться в меню</button>
+ </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const SUPABASE_URL="https://hfjrxrisfoklgnoczdku.supabase.co";
+const SUPABASE_KEY="sb_publishable_J4ctKtEjZYGBfRJl9kO78Q_pIz5oXZD";
+const SAVE_URL=SUPABASE_URL+"/functions/v1/save-leaderboard";
+
+const $=id=>document.getElementById(id);
+let currentGame="",score=0,started=0,elapsed=0,finished=false;
+let timers=[];
+
+function timer(fn,ms){
+ const t=setTimeout(fn,ms);
+ timers.push(t);
+ return t;
+}
+function clearTimers(){
+ timers.forEach(clearTimeout);
+ timers=[];
+}
+function showScreen(id){
+ ["homeScreen","gameScreen","resultScreen"].forEach(x=>$(x).classList.remove("active"));
+ $(id).classList.add("active");
+}
+function showHome(){
+ clearTimers();
+ finished=true;
+ showScreen("homeScreen");
+  loadLeaderboard();
+}
+function begin(name,title,description){
+ clearTimers();
+ currentGame=name;
+ score=0;
+ started=Date.now();
+ finished=false;
+ $("gameTitle").textContent=title;
+ $("gameDescription").textContent=description||"";
+ $("gameContent").innerHTML="";
+ $("gameMessage").textContent="";
+ $("counter").textContent="";
+ showScreen("gameScreen");
+}
+function endGame(points,message){
+ if(finished)return;
+ finished=true;
+ clearTimers();
+ score=Math.max(0,Math.round(points));
+ elapsed=Math.max(1,Math.round((Date.now()-started)/1000));
+ $("resultScore").textContent=score;
+ $("resultText").textContent=message+" Время: "+elapsed+" сек.";
+ $("saveMessage").textContent="";
+ showScreen("resultScreen");
+}
+function shuffle(a){
+ return [...a].sort(()=>Math.random()-.5);
+}
+
+/* СТРУП */
+const colors=[
+ {name:"Красный",value:"#ff526b"},
+ {name:"Синий",value:"#438cff"},
+ {name:"Зелёный",value:"#20d69a"},
+ {name:"Фиолетовый",value:"#a77aff"}
+];
+let stroopQ=0,stroopCorrect=0;
+function startStroop(){
+ begin("stroop","Тест Струпа","Выбирай цвет текста, а не слово. Всего 20 вопросов.");
+ stroopQ=0;stroopCorrect=0;
+ showStroop();
+}
+function showStroop(){
+ if(stroopQ>=20){
+  endGame(stroopCorrect*50,"Правильных ответов: "+stroopCorrect+" из 20.");
+  return;
+ }
+ $("counter").textContent=(stroopQ+1)+" / 20";
+ const word=colors[Math.floor(Math.random()*4)];
+ const ink=colors[Math.floor(Math.random()*4)];
+ $("gameContent").innerHTML=`
+ <div class="big" style="color:${ink.value}">${word.name}</div>
+ <div class="answers" id="stroopAnswers"></div>`;
+ shuffle(colors).forEach(c=>{
+  const b=document.createElement("button");
+  b.className="action";
+  b.textContent=c.name;
+  b.onclick=()=>{
+   if(finished)return;
+   if(c.name===ink.name)stroopCorrect++;
+   stroopQ++;
+   showStroop();
+  };
+  $("stroopAnswers").appendChild(b);
+ });
+}
+
+/* ШУЛЬТЕ */
+let schulteNext=1;
+function startSchulte(){
+ begin("schulte","Таблица Шульте","Найди числа от 1 до 25 по порядку.");
+ schulteNext=1;
+ const nums=shuffle(Array.from({length:25},(_,i)=>i+1));
+ $("counter").textContent="Найди числа от 1 до 25";
+ $("gameContent").innerHTML='<div class="grid25" id="schulteGrid"></div>';
+ nums.forEach(n=>{
+  const b=document.createElement("button");
+  b.textContent=n;
+  b.onclick=()=>{
+   if(finished)return;
+   if(n===schulteNext){
+    b.style.background="#176e59";
+    b.disabled=true;
+    schulteNext++;
+    $("gameMessage").textContent="Найдено: "+(schulteNext-1)+" / 25";
+    if(schulteNext===26){
+     const seconds=Math.round((Date.now()-started)/1000);
+     endGame(Math.max(0,1000-seconds*5),"Таблица пройдена за "+seconds+" секунд.");
+    }
+   }else{
+    $("gameMessage").textContent="Попробуй ещё раз.";
+   }
+  };
+  $("schulteGrid").appendChild(b);
+ });
+}
+
+/* ВИЗУАЛЬНЫЙ ПОИСК */
+const shapes=["●","◆","▲","■","★","♥","⬟","✚"];
+let searchRound=0,searchMistakes=0;
+function startSearch(){
+ begin("search","Визуальный поиск","Найди заданный символ среди остальных.");
+ searchRound=0;searchMistakes=0;
+ showSearch();
+}
+function showSearch(){
+ if(searchRound>=5){
+  endGame(Math.max(0,1000-searchMistakes*40),"Ошибок: "+searchMistakes+". Пройдено 5 раундов.");
+  return;
+ }
+ searchRound++;
+ const target=shapes[Math.floor(Math.random()*shapes.length)];
+ const cells=Array.from({length:40},()=>shapes[Math.floor(Math.random()*shapes.length)]);
+ const targetIndex=Math.floor(Math.random()*cells.length);
+ cells[targetIndex]=target;
+ $("counter").textContent="Раунд "+searchRound+" / 5";
+ $("gameContent").innerHTML="<p>Найди символ:</p><div class='big'>"+target+"</div><div class='searchgrid' id='searchGrid'></div>";
+ cells.forEach((s,i)=>{
+  const b=document.createElement("button");
+  b.textContent=s;
+  b.onclick=()=>{
+   if(finished||b.disabled)return;
+   if(i===targetIndex){
+    b.style.background="#176e59";
+    b.disabled=true;
+    $("gameMessage").textContent="Верно!";
+    timer(showSearch,700);
+   }else{
+    searchMistakes++;
+    b.disabled=true;
+     $("gameMessage").textContent="Не тот символ. Ищи дальше.";
+   }
+  };
+  $("searchGrid").appendChild(b);
+ });
+}
+
+/* РЕАКЦИЯ */
+let reactionRound=0,reactionTimes=[],reactionReady=false,reactionStart=0;
+function startReaction(){
+ begin("reaction","Скорость реакции","Нажми на кнопку, когда она станет зелёной.");
+ reactionRound=0;reactionTimes=[];
+ reactionNext();
+}
+function reactionNext(){
+ if(reactionRound>=5){
+  const avg=Math.round(reactionTimes.reduce((a,b)=>a+b,0)/reactionTimes.length);
+  endGame(Math.max(0,1000-avg),"Среднее время реакции: "+avg+" мс.");
+  return;
+ }
+ reactionRound++;
+ reactionReady=false;
+ $("counter").textContent="Раунд "+reactionRound+" / 5";
+ $("gameContent").innerHTML='<button id="reactionButton" class="action" style="width:100%;height:160px;background:#282943">ЖДИ СИГНАЛА</button>';
+ const delay=1000+Math.random()*2500;
+ timer(()=>{
+  if(finished)return;
+  reactionReady=true;
+  reactionStart=Date.now();
+  $("reactionButton").style.background="#159b70";
+  $("reactionButton").textContent="НАЖМИ!";
+ },delay);
+ $("reactionButton").onclick=()=>{
+  if(finished)return;
+  if(!reactionReady){
+   $("gameMessage").textContent="Рано! Дождись зелёного сигнала.";
+   return;
+  }
+  reactionTimes.push(Date.now()-reactionStart);
+  reactionReady=false;
+  reactionNext();
+ };
+}
+
+/* КРАСНЫЙ И ЗЕЛЁНЫЙ */
+let signalRound=0,signalScore=0;
+function startSignal(){
+ begin("signal","Красный или зелёный","Нажимай только тогда, когда видишь зелёный сигнал.");
+ signalRound=0;signalScore=0;
+ signalNext();
+}
+function signalNext(){
+ if(signalRound>=15){
+  endGame(signalScore*100,"Правильных ответов: "+signalScore+" из 15.");
+  return;
+ }
+ signalRound++;
+ const green=Math.random()>.5;
+ $("counter").textContent="Сигнал "+signalRound+" / 15";
+ $("gameContent").innerHTML=`
+ <div style="height:150px;border-radius:20px;background:${green?"#159b70":"#e43f5c"};margin:25px 0"></div>
+ <div class="answers">
+ <button class="action" id="signalYes">НАЖАТЬ</button>
+ <button class="secondary" id="signalNo">ПРОПУСТИТЬ</button>
+ </div>`;
+ let answered=false;
+ function answer(pressed){
+  if(answered||finished)return;
+  answered=true;
+  if(pressed===green)signalScore++;
+  signalNext();
+ }
+ $("signalYes").onclick=()=>answer(true);
+ $("signalNo").onclick=()=>answer(false);
+}
+
+/* ПАМЯТЬ */
+const memorySymbols=["🍎 ","⭐ ","🌙 ","🎈 "];
+let memorySequence=[],memoryPosition=0,memoryPoints=0;
+function startMemory(){
+ begin("memory","Тренировка памяти","Запомни последовательность символов и повтори её.");
+ memorySequence=Array.from({length:5},()=>memorySymbols[Math.floor(Math.random()*4)]);
+ memoryPosition=0;memoryPoints=0;
+ $("counter").textContent="Запомни последовательность";
+ $("gameContent").innerHTML='<div class="memory-symbol" id="memoryDisplay"></div>';
+ let i=0;
+ function showNext(){
+  if(finished)return;
+  if(i>=memorySequence.length){
+   timer(memoryQuestion,500);
+   return;
+  }
+  $("memoryDisplay").textContent=memorySequence[i];
+  i++;
+  timer(()=>{
+   $("memoryDisplay").textContent="●";
+   timer(showNext,500);
+  },1500);
+ }
+ showNext();
+}
+function memoryQuestion(){
+ if(finished)return;
+ $("counter").textContent="Повтори последовательность";
+ $("gameContent").innerHTML='<div class="memorychoices" id="memoryChoices"></div>';
+ memorySymbols.forEach(s=>{
+  const b=document.createElement("button");
+  b.className="action";
+  b.textContent=s;
+  b.onclick=()=>{
+   if(finished)return;
+   if(s===memorySequence[memoryPosition]){
+    memoryPoints++;
+    memoryPosition++;
+    if(memoryPosition===memorySequence.length){
+     endGame(memoryPoints*200,"Последовательность успешно повторена!");
+    }else{
+     $("gameMessage").textContent="Верно! "+memoryPosition+" / 5";
+    }
+   }else{
+    endGame(memoryPoints*200,"Правильных ответов: "+memoryPoints+" из 5.");
+   }
+  };
+  $("memoryChoices").appendChild(b);
+ });
+}
+
+/* СОХРАНЕНИЕ */
+async function saveResult(){
+ const nickname=$("nickname").value.trim();
+ if(!/^[a-zA-Zа-яА-ЯёЁ0-9_-]{2,20}$/.test(nickname)){
+   $("saveMessage").textContent="Ник: 2–20 символов, буквы, цифры, _ или -.";
+  return;
+ }
+ const
